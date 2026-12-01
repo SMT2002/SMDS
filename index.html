@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EIGERINDO – Cek Diskon Artikel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Warna – ubah di sini untuk mengganti tema */
+  --navy:#0A2463; --blue:#1D5FE0; --sky-blue:#6EA0FF; --sky:#E8F0FF;
+  --ink:#0F1B3D; --muted:#5B6B8F; --line:#D5E1F5; --white:#fff; --bad:#B3261E;
+  --display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --body:"Barlow",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:var(--body);color:var(--ink);background:linear-gradient(180deg,#fff 0,var(--sky) 100%) fixed;min-height:100vh;line-height:1.5}
+
+/* Hero biru dengan garis punggung gunung */
+.hero{
+  background:linear-gradient(115deg,var(--navy) 0%,var(--blue) 58%,var(--sky-blue) 100%);
+  color:#fff;padding:0 0 120px;
+  clip-path:polygon(0 0,100% 0,100% 80%,90% 92%,79% 78%,66% 100%,52% 82%,38% 96%,24% 80%,11% 93%,0 82%);
+}
+.bar{padding:18px 24px}
+.brand{font-family:var(--display);font-weight:800;font-size:clamp(28px,4vw,38px);letter-spacing:.04em;color:#fff;text-decoration:none;line-height:1}
+.intro{max-width:1040px;margin:34px auto 0;padding:0 20px}
+.intro h1{font-family:var(--display);font-weight:800;font-size:clamp(38px,7vw,64px);line-height:1;margin:0 0 10px;letter-spacing:.01em}
+.intro p{margin:0;max-width:56ch;font-size:17px;color:#E6EEFF}
+
+main{max-width:1040px;margin:-64px auto 0;padding:0 20px 56px;position:relative}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(10,36,99,.12)}
+.finder{padding:18px}
+.finder label{display:block;font-weight:600;margin-bottom:8px}
+.row{display:flex;gap:12px;align-items:stretch}
+textarea{flex:1;min-height:74px;resize:vertical;font:500 18px/1.4 var(--body);padding:12px 14px;border:2px solid var(--line);border-radius:10px;color:var(--ink);background:#fff}
+textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 4px rgba(29,95,224,.15)}
+button{font:600 16px var(--body);cursor:pointer;border:0;border-radius:10px;padding:0 26px;background:var(--blue);color:#fff;min-height:48px}
+button:hover{background:var(--navy)}
+button:focus-visible{outline:3px solid var(--sky-blue);outline-offset:2px}
+button:disabled{background:#9DB3E0;cursor:not-allowed}
+button.ghost{background:transparent;color:var(--blue);padding:0 4px;min-height:0;font-size:14px;text-decoration:underline}
+button.ghost:hover{background:transparent;color:var(--navy)}
+.hint{margin:8px 2px 0;color:var(--muted);font-size:14px}
+
+.status{margin:16px 2px 0;color:var(--muted);font-size:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.err{color:var(--bad);font-weight:600}
+
+#out{margin-top:20px}
+.summary{display:flex;gap:10px;flex-wrap:wrap;align-items:baseline;margin:0 2px 12px;font-size:16px}
+.summary b{font-family:var(--display);font-size:28px;color:var(--navy)}
+.missing{margin:0 0 14px;padding:12px 14px;border:1px solid #F0C9C6;background:#FFF6F5;border-radius:10px;color:var(--bad);font-size:15px;word-break:break-word}
+
+.tablewrap{overflow:hidden}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-weight:600;font-size:14px;color:var(--muted);padding:12px 14px;background:var(--sky);border-bottom:1px solid var(--line)}
+td{padding:14px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+.num{text-align:right;white-space:nowrap}
+th.num{text-align:right}
+.art{font-weight:600;white-space:nowrap}
+.desc small{display:block;color:var(--muted);font-size:13px}
+.pill{display:inline-block;min-width:56px;text-align:center;padding:4px 10px;border-radius:999px;background:var(--blue);color:#fff;font-family:var(--display);font-weight:800;font-size:20px;line-height:1.2}
+.pill.none{background:var(--sky);color:var(--muted)}
+.net{font-family:var(--display);font-weight:800;font-size:24px;color:var(--navy)}
+.was{color:var(--muted);text-decoration:line-through}
+.tag{display:inline-block;padding:2px 9px;border-radius:6px;background:var(--sky);color:var(--navy);font-size:13px;font-weight:600;margin-right:4px}
+.tag.rem{background:#fff;border:1px solid var(--line);color:var(--muted)}
+
+@media (max-width:760px){
+  .row{flex-direction:column}
+  button{min-height:50px}
+  thead{display:none}
+  table,tbody,tr,td{display:block;width:100%}
+  tr{padding:12px 14px;border-bottom:1px solid var(--line)}
+  tr:last-child{border-bottom:0}
+  td{border:0;padding:4px 0;display:flex;justify-content:space-between;gap:16px;align-items:center;text-align:right}
+  td::before{content:attr(data-l);color:var(--muted);font-size:14px;text-align:left;flex:none}
+  td.desc{display:block;text-align:left;font-weight:600}
+  td.desc::before{display:none}
+}
+@media (prefers-reduced-motion:no-preference){ .pill{transition:transform .15s} tr:hover .pill{transform:scale(1.06)} }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="bar"><a class="brand" id="brand" href="./">EIGERINDO</a></div>
+  <div class="intro">
+    <h1 id="title">Cek diskon artikel</h1>
+    <p id="subtitle">Masukkan nomor artikel. Untuk banyak artikel, pisahkan dengan baris baru atau koma.</p>
+  </div>
+</header>
+
+<main>
+  <section class="card finder">
+    <label for="q">Nomor artikel</label>
+    <div class="row">
+      <textarea id="q" rows="2" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="Contoh: 910001007001"></textarea>
+      <button id="go" disabled>Cek diskon</button>
+    </div>
+    <p class="hint">Bisa juga kode artikel 9 digit atau cross-site (misal 910001007.NOC) untuk melihat semua ukuran.</p>
+  </section>
+
+  <div class="status" id="status">Memuat data…</div>
+  <section id="out" aria-live="polite"></section>
+</main>
+
+<script src="config.js"></script>
+<script>
+(function(){
+  const C = window.APP_CONFIG || {};
+  const $ = s => document.querySelector(s);
+  const KEY = "eigerindo-promo-v1";
+  const MAX = 300;
+  let DATA = [], BY = new Map(), loadedAt = null;
+
+  $("#brand").textContent = C.BRAND || "EIGERINDO";
+  if (C.TITLE) $("#title").textContent = C.TITLE;
+  if (C.SUBTITLE) $("#subtitle").textContent = C.SUBTITLE;
+  document.title = (C.BRAND || "EIGERINDO") + " – " + (C.TITLE || "Cek diskon artikel");
+
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const rp = n => (n == null || isNaN(n)) ? "-" : "Rp " + Math.round(n).toLocaleString("id-ID");
+  const pct = d => d == null ? "-" : parseFloat((d * 100).toFixed(1)) + "%";
+
+  function setStatus(html, isErr){
+    const el = $("#status");
+    el.className = "status" + (isErr ? " err" : "");
+    el.innerHTML = html;
+  }
+
+  function build(p){
+    DATA = p.rows.map(r => ({a:r[0], x:r[1], d:r[2], p:r[3], disc:r[4], n:r[5], r:r[6], s:r[7], xu:String(r[1]).toUpperCase()}));
+    BY = new Map(DATA.map(r => [r.a, r]));
+    loadedAt = new Date();
+    $("#go").disabled = false;
+    const t = loadedAt.toLocaleTimeString("id-ID", {hour:"2-digit", minute:"2-digit"});
+    setStatus(DATA.length.toLocaleString("id-ID") + " artikel siap dicek (dimuat " + t + "). <button class='ghost' id='reload'>Muat ulang data</button>");
+    $("#reload").onclick = () => load(true);
+  }
+
+  async function load(force){
+    $("#go").disabled = true;
+    setStatus("Memuat data…");
+    try{
+      if (!C.API_URL || /PASTE_URL/.test(C.API_URL)) throw new Error("API_URL belum diisi. Buka config.js lalu tempel URL Web App Google Apps Script.");
+      let p = null;
+      if (!force){
+        try{
+          const c = JSON.parse(localStorage.getItem(KEY));
+          if (c && Date.now() - c.t < (C.CACHE_MINUTES || 10) * 60000) p = c.p;
+        }catch(e){}
+      }
+      if (!p){
+        const res = await fetch(C.API_URL);
+        if (!res.ok) throw new Error("Server menjawab " + res.status);
+        p = await res.json();
+        if (p.error) throw new Error(p.error);
+        try{ localStorage.setItem(KEY, JSON.stringify({t:Date.now(), p:p})); }catch(e){}
+      }
+      build(p);
+      if ($("#q").value.trim()) search();
+    }catch(e){
+      setStatus("Data gagal dimuat: " + esc(e.message) + " <button class='ghost' id='reload'>Coba lagi</button>", true);
+      $("#reload").onclick = () => load(true);
+    }
+  }
+
+  function tokens(v){
+    return [...new Set(v.split(/[\s,;]+/).map(s => s.trim().toUpperCase()).filter(Boolean))];
+  }
+
+  function find(t){
+    const ex = BY.get(t);
+    if (ex) return [ex];
+    if (t.length < 6) return [];
+    return DATA.filter(r => r.a.startsWith(t) || r.xu.startsWith(t));
+  }
+
+  function search(){
+    const toks = tokens($("#q").value);
+    const out = $("#out");
+    if (!toks.length){ out.innerHTML = ""; return; }
+
+    const seen = new Set(), hits = [], missing = [];
+    let capped = false;
+    toks.forEach(t => {
+      const f = find(t);
+      if (!f.length) missing.push(t);
+      f.forEach(r => { if (!seen.has(r.a)){ seen.add(r.a); hits.push(r); } });
+    });
+    if (hits.length > MAX){ hits.length = MAX; capped = true; }
+
+    let h = "";
+    if (hits.length){
+      h += "<p class='summary'><b>" + hits.length.toLocaleString("id-ID") + "</b> artikel ditemukan" + (capped ? " (ditampilkan " + MAX + " pertama, persempit pencarian)" : "") + "</p>";
+    }
+    if (missing.length){
+      h += "<div class='missing'><b>Tidak ada di daftar promo:</b> " + missing.map(esc).join(", ") + "</div>";
+    }
+    if (hits.length){
+      h += "<div class='card tablewrap'><table><thead><tr><th>Artikel</th><th>Deskripsi</th><th class='num'>Harga normal</th><th class='num'>Diskon</th><th class='num'>Harga setelah diskon</th><th>Keterangan</th></tr></thead><tbody>";
+      hits.forEach(r => {
+        const has = r.disc != null && r.disc > 0;
+        h += "<tr>"
+          + "<td class='art' data-l='Artikel'>" + esc(r.a) + "</td>"
+          + "<td class='desc'>" + esc(r.d) + (r.x ? "<small>" + esc(r.x) + "</small>" : "") + "</td>"
+          + "<td class='num' data-l='Harga normal'>" + (has ? "<span class='was'>" + rp(r.p) + "</span>" : rp(r.p)) + "</td>"
+          + "<td class='num' data-l='Diskon'><span class='pill" + (has ? "" : " none") + "'>" + (has ? pct(r.disc) : "Tidak ada") + "</span></td>"
+          + "<td class='num' data-l='Harga setelah diskon'><span class='net'>" + (has ? rp(r.n) : rp(r.p)) + "</span></td>"
+          + "<td data-l='Keterangan'><span class='tag'>" + esc(r.s) + "</span>" + (r.r ? "<span class='tag rem'>" + esc(r.r) + "</span>" : "") + "</td>"
+          + "</tr>";
+      });
+      h += "</tbody></table></div>";
+    }
+    out.innerHTML = h;
+  }
+
+  $("#go").onclick = search;
+  $("#q").addEventListener("keydown", e => {
+    if (e.key === "Enter" && !e.shiftKey){ e.preventDefault(); if (!$("#go").disabled) search(); }
+  });
+  load(false);
+})();
+</script>
+</body>
+</html>
